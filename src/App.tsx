@@ -20,8 +20,10 @@ import {
   X,
 } from 'lucide-react';
 import { playerEngine } from './audio/playerEngine';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PlayerBar } from './components/PlayerBar';
 import { PlaylistModal } from './components/PlaylistModal';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { Sidebar } from './components/Sidebar';
 import { TrackArtwork } from './components/TrackArtwork';
 import { TrackRow } from './components/TrackRow';
@@ -670,7 +672,8 @@ export default function App() {
       : null;
 
   return (
-    <div className="h-screen flex flex-col bg-[#0B0C0E] text-[#F4F4F5] overflow-hidden">
+    <div className="h-[100dvh] flex flex-col bg-[#0B0C0E] text-[#F4F4F5] overflow-hidden">
+      <OfflineIndicator />
       <div className="flex-1 flex min-h-0 overflow-hidden">
         <Sidebar
           activeView={activeView}
@@ -682,11 +685,12 @@ export default function App() {
             setPendingTrackForPlaylist(null);
             setPlaylistModalOpen(true);
           }}
+          onNotify={(msg) => showToast(msg)}
         />
 
         <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-gradient-to-b from-[#16181D] via-[#0B0C0E] to-[#0B0C0E]">
           {/* Top Bar Contract: 3-Zone Header */}
-          <header className="h-16 px-4 sm:px-8 border-b border-white/[0.07] flex items-center justify-between gap-8 shrink-0 bg-[#0B0C0E]/80 backdrop-blur-md">
+          <header className="h-16 px-3 sm:px-8 border-b border-white/[0.07] flex items-center justify-between gap-3 sm:gap-6 shrink-0 bg-[#0B0C0E]/80 backdrop-blur-md">
             <button
               type="button"
               onClick={() => navigateTo({ type: 'home' })}
@@ -735,22 +739,24 @@ export default function App() {
               </button>
             </nav>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <PWAInstallButton variant="header" onNotify={(msg) => showToast(msg)} />
               <button
                 type="button"
                 disabled={authBusy}
                 onClick={handleGoogleAuth}
-                className="px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-2 transition-colors bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.08]"
+                className="px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-2 transition-colors bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.08]"
               >
                 {user ? (
                   <>
-                    <span className="max-w-[120px] truncate">{user.displayName || 'Mi cuenta'}</span>
+                    <span className="max-w-[96px] sm:max-w-[120px] truncate">{user.displayName || 'Mi cuenta'}</span>
                     <LogOut className="w-3.5 h-3.5 text-zinc-400" />
                   </>
                 ) : (
                   <>
                     <LogIn className="w-3.5 h-3.5 text-[#1DB954]" />
-                    <span>Guardar con Google</span>
+                    <span className="hidden sm:inline">Guardar con Google</span>
+                    <span className="sm:hidden">Acceder</span>
                   </>
                 )}
               </button>
@@ -1699,7 +1705,7 @@ export default function App() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navegación móvil"
-        className="lg:hidden grid grid-cols-4 h-14 bg-[#0F1013] border-t border-white/[0.08] shrink-0"
+        className="lg:hidden grid grid-cols-4 min-h-14 pb-[env(safe-area-inset-bottom)] bg-[#0F1013] border-t border-white/[0.08] shrink-0"
       >
         <button
           type="button"
