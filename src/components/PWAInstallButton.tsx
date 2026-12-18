@@ -27,7 +27,10 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
     setGuideOpen(true);
   };
 
-  const appUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const appUrl =
+    typeof window !== 'undefined'
+      ? new URL(import.meta.env.BASE_URL, window.location.origin).href
+      : '';
 
   const handleShareOrCopy = async () => {
     if (typeof navigator !== 'undefined' && navigator.share) {
@@ -89,7 +92,7 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <img
-                  src="/pwa-192x192.png"
+                  src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
                   alt="Icono de Onda"
                   className="w-12 h-12 rounded-xl border border-white/10 shrink-0"
                 />

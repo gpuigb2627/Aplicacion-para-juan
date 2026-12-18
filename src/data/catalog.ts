@@ -1,11 +1,14 @@
 import type { Decade, Genre, Track } from '../types/music';
 
-export const HERO_BANNER_IMAGE = '/src/assets/images/hero_studio_banner_1797595638573.jpg';
+const assetUrl = (filename: string) =>
+  `${import.meta.env.BASE_URL}src/assets/images/${filename}`;
+
+export const HERO_BANNER_IMAGE = assetUrl('hero_studio_banner_1797595638573.jpg');
 
 export const DECADE_COVERS: Record<Decade, string> = {
-  '80s': '/src/assets/images/decade_scene_80s_1797596639008.jpg',
-  '90s': '/src/assets/images/decade_scene_90s_1797596639852.jpg',
-  '2000s': '/src/assets/images/decade_scene_2000s_1797596640173.jpg',
+  '80s': assetUrl('decade_scene_80s_1797596639008.jpg'),
+  '90s': assetUrl('decade_scene_90s_1797596639852.jpg'),
+  '2000s': assetUrl('decade_scene_2000s_1797596640173.jpg'),
 };
 
 export const GENRE_INFO: Record<
@@ -21,31 +24,31 @@ export const GENRE_INFO: Record<
     title: 'Synth-Pop',
     subtitle: 'Sintetizadores ochenteros, new wave y melodías inolvidables.',
     accent: '#1DB954',
-    coverImage: '/src/assets/images/decade_scene_80s_1797596639008.jpg',
+    coverImage: assetUrl('decade_scene_80s_1797596639008.jpg'),
   },
   Rock: {
     title: 'Rock',
     subtitle: 'Clásicos de estadio, grunge de los 90 e indie rock de los 2000.',
     accent: '#D97706',
-    coverImage: '/src/assets/images/cover_genre_rock_1797595636016.jpg',
+    coverImage: assetUrl('cover_genre_rock_1797595636016.jpg'),
   },
   Dance: {
     title: 'Dance',
     subtitle: 'Pistas de baile, eurodance de los 90 y pop bailable.',
     accent: '#10B981',
-    coverImage: '/src/assets/images/cover_genre_dance_1797595638605.jpg',
+    coverImage: assetUrl('cover_genre_dance_1797595638605.jpg'),
   },
   'Hip-Hop & R&B': {
     title: 'Hip-Hop & R&B',
     subtitle: 'Clásicos urbanos de los 90 y grandes hits R&B de los 2000.',
     accent: '#F59E0B',
-    coverImage: '/src/assets/images/decade_scene_90s_1797596639852.jpg',
+    coverImage: assetUrl('decade_scene_90s_1797596639852.jpg'),
   },
   'Pop-Punk': {
     title: 'Pop-Punk',
     subtitle: 'Guitarras rápidas y energía juvenil de finales de los 90 y 2000.',
     accent: '#EF4444',
-    coverImage: '/src/assets/images/decade_scene_2000s_1797596640173.jpg',
+    coverImage: assetUrl('decade_scene_2000s_1797596640173.jpg'),
   },
   Electrónica: {
     title: 'Electrónica',
