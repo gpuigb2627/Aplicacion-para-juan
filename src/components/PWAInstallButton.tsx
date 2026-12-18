@@ -17,8 +17,64 @@ interface PWAInstallButtonProps {
   onNotify?: (msg: string) => void;
 }
 
+export function AndroidInstallBanner({ onNotify }: { onNotify?: (msg: string) => void }) {
+  const { isAndroid, isInstallable, isInstalled, bannerDismissed, dismissBanner, install } =
+    usePWAInstall();
+
+  if (isInstalled || !isAndroid || !isInstallable || bannerDismissed) {
+    return null;
+  }
+
+  const handleInstallNow = async () => {
+    const accepted = await install();
+    if (accepted) {
+      onNotify?.('Onda instalada en tu dispositivo');
+    } else {
+      dismissBanner();
+    }
+  };
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-label="Instalar Onda"
+      className="fixed bottom-[max(4.25rem,calc(env(safe-area-inset-bottom)+3.75rem))] left-3 right-3 z-[90] max-w-md mx-auto rounded-2xl bg-[#15171C] border border-[#1DB954]/35 p-4 shadow-2xl flex items-center gap-3"
+    >
+      <img
+        src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
+        alt="Icono de Onda"
+        className="w-11 h-11 rounded-xl border border-white/10 shrink-0"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="text-sm font-bold text-white leading-tight truncate">
+          Instalar Onda
+        </div>
+        <div className="text-xs text-zinc-400 truncate mt-0.5">
+          Acceso directo desde tu pantalla de inicio.
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => void handleInstallNow()}
+        className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#1DB954] hover:bg-[#1ED760] text-black text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+      >
+        Instalar ahora
+      </button>
+      <button
+        type="button"
+        onClick={dismissBanner}
+        aria-label="Cerrar aviso de instalación"
+        className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-white/[0.08] hover:bg-white/[0.16] text-white shrink-0 transition-colors"
+      >
+        <X className="w-5 h-5" />
+      </button>
+    </div>,
+    document.body,
+  );
+}
+
 export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallButtonProps) {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [guideOpen, setGuideOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -53,7 +109,6 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
       const accepted = await install();
       if (accepted) {
         onNotify?.('Onda instalada en tu dispositivo');
-        return;
       }
       return;
     }
@@ -124,7 +179,11 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
                   Instalar Onda
                 </h2>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  {isIOS ? 'iPhone y iPad' : 'En tu móvil o navegador'}
+                  {isIOS
+                    ? 'iPhone y iPad'
+                    : isAndroid
+                      ? 'Android (Chrome / Edge)'
+                      : 'En tu dispositivo'}
                 </p>
               </div>
             </div>
@@ -132,7 +191,7 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
             {isIOS ? (
               <div className="rounded-xl bg-[#0B0C0E] border border-white/[0.08] p-4 space-y-3.5">
                 <p className="text-sm font-medium text-white text-center leading-snug">
-                  Pulsa Compartir &gt; Añadir a pantalla de inicio
+                  Pulsa Compartir - Añadir a pantalla de inicio
                 </p>
                 <div className="space-y-2.5 text-xs sm:text-sm text-zinc-300">
                   <div className="flex items-center gap-3">
@@ -140,7 +199,7 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
                       <Share className="w-4 h-4" />
                     </span>
                     <span>
-                      1. Pulsa <strong className="text-white">Compartir</strong> en la barra de Safari.
+                      1. Pulsa <strong className="text-white">Compartir</strong> en la barra inferior de Safari.
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -153,21 +212,21 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
                   </div>
                 </div>
               </div>
+            ) : isAndroid ? (
+              <div className="rounded-xl bg-[#0B0C0E] border border-white/[0.08] p-4 space-y-2 text-xs sm:text-sm text-zinc-300">
+                <div className="font-semibold text-[#1DB954]">Android (Chrome)</div>
+                <p className="leading-relaxed">
+                  Abre el menú <strong className="text-white">⋮</strong> en la esquina superior derecha y pulsa{' '}
+                  <strong className="text-white">Instalar aplicación</strong> o{' '}
+                  <strong className="text-white">Añadir a pantalla de inicio</strong>.
+                </p>
+              </div>
             ) : (
-              <div className="space-y-3 text-xs sm:text-sm text-zinc-300">
-                <div className="rounded-xl bg-[#0B0C0E] border border-white/[0.08] p-4 space-y-1.5">
-                  <div className="font-semibold text-[#1DB954]">Android (Chrome / Edge)</div>
-                  <p className="leading-relaxed text-zinc-300">
-                    Abre el menú <strong className="text-white">⋮</strong> y selecciona{' '}
-                    <strong className="text-white">Instalar aplicación</strong>.
-                  </p>
-                </div>
-                <div className="rounded-xl bg-[#0B0C0E] border border-white/[0.08] p-4 space-y-1.5">
-                  <div className="font-semibold text-white">iPhone / iPad (Safari)</div>
-                  <p className="leading-relaxed text-zinc-300">
-                    Pulsa <strong className="text-white">Compartir &gt; Añadir a pantalla de inicio</strong>.
-                  </p>
-                </div>
+              <div className="rounded-xl bg-[#0B0C0E] border border-white/[0.08] p-4 space-y-2 text-xs sm:text-sm text-zinc-300">
+                <div className="font-semibold text-[#1DB954]">Cómo instalarla</div>
+                <p className="leading-relaxed">
+                  En Chrome o Edge usa el icono de instalación en la barra de direcciones, o abre este enlace en tu móvil.
+                </p>
               </div>
             )}
 

@@ -23,7 +23,7 @@ import { playerEngine } from './audio/playerEngine';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PlayerBar } from './components/PlayerBar';
 import { PlaylistModal } from './components/PlaylistModal';
-import { PWAInstallButton } from './components/PWAInstallButton';
+import { AndroidInstallBanner, PWAInstallButton } from './components/PWAInstallButton';
 import { Sidebar } from './components/Sidebar';
 import { TrackArtwork } from './components/TrackArtwork';
 import { TrackRow } from './components/TrackRow';
@@ -674,6 +674,7 @@ export default function App() {
   return (
     <div className="h-[100dvh] flex flex-col bg-[#0B0C0E] text-[#F4F4F5] overflow-hidden">
       <OfflineIndicator />
+      <AndroidInstallBanner onNotify={(msg) => showToast(msg)} />
       <div className="flex-1 flex min-h-0 overflow-hidden">
         <Sidebar
           activeView={activeView}

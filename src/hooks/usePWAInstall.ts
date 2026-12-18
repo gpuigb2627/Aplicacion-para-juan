@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 
-interface BeforeInstallPromptEvent extends Event {
+export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
+
+const DISMISS_SESSION_KEY = 'onda_pwa_banner_dismissed';
 
 function detectStandalone(): boolean {
   if (typeof window === 'undefined') return false;
@@ -14,66 +16,114 @@ function detectStandalone(): boolean {
   );
 }
 
+function detectPlatform(): { isIOS: boolean; isAndroid: boolean } {
+  if (typeof window === 'undefined') return { isIOS: false, isAndroid: false };
+  const ua = window.navigator.userAgent.toLowerCase();
+  const navWithUAData = window.navigator as Navigator & {
+    userAgentData?: { platform?: string };
+  };
+  const uaPlatform = navWithUAData.userAgentData?.platform?.toLowerCase() ?? '';
+  const isAndroid = ua.includes('android') || uaPlatform.includes('android');
+  const isIPadOS =
+    !isAndroid &&
+    window.navigator.platform === 'MacIntel' &&
+    window.navigator.maxTouchPoints > 1;
+  const isIOS = !isAndroid && (/iphone|ipad|ipod/.test(ua) || isIPadOS);
+  return { isIOS, isAndroid };
+}
+
+// Capture beforeinstallprompt globally so we never miss it before React mounts
+// and share it across header, sidebar, and the automatic Android banner.
+let sharedDeferredPrompt: BeforeInstallPromptEvent | null = null;
+let sharedInstalled = detectStandalone();
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  listeners.forEach((fn) => fn());
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    sharedDeferredPrompt = e as BeforeInstallPromptEvent;
+    notifyListeners();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    sharedInstalled = true;
+    sharedDeferredPrompt = null;
+    notifyListeners();
+  });
+
+  const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+  if (standaloneQuery.addEventListener) {
+    standaloneQuery.addEventListener('change', () => {
+      sharedInstalled = detectStandalone();
+      if (sharedInstalled) {
+        sharedDeferredPrompt = null;
+      }
+      notifyListeners();
+    });
+  }
+}
+
+export function isInstallBannerDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(DISMISS_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function dismissInstallBanner(): void {
+  try {
+    sessionStorage.setItem(DISMISS_SESSION_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
+  notifyListeners();
+}
+
 export function usePWAInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState<boolean>(() => detectStandalone());
-  const [isIOS, setIsIOS] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [, setTick] = useState(0);
+  const [{ isIOS, isAndroid }] = useState(() => detectPlatform());
 
   useEffect(() => {
-    const standaloneQuery = window.matchMedia('(display-mode: standalone)');
-    const updateStandalone = () => setIsInstalled(detectStandalone());
-    updateStandalone();
-
-    const ua = window.navigator.userAgent.toLowerCase();
-    const isIPadOS =
-      window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1;
-    const iosDevice = /iphone|ipad|ipod/.test(ua) || isIPadOS;
-    setIsIOS(iosDevice);
-    setIsMobile(iosDevice || /android|mobile/.test(ua));
-
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
-    const handleAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', handleAppInstalled);
-    if (standaloneQuery.addEventListener) {
-      standaloneQuery.addEventListener('change', updateStandalone);
+    const sync = () => setTick((t) => t + 1);
+    listeners.add(sync);
+    const nextInstalled = detectStandalone();
+    if (nextInstalled !== sharedInstalled) {
+      sharedInstalled = nextInstalled;
+      sync();
     }
-
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', handleAppInstalled);
-      if (standaloneQuery.removeEventListener) {
-        standaloneQuery.removeEventListener('change', updateStandalone);
-      }
+      listeners.delete(sync);
     };
   }, []);
 
   const install = async (): Promise<boolean> => {
-    if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+    const promptEvent = sharedDeferredPrompt;
+    if (!promptEvent) return false;
+    await promptEvent.prompt();
+    const { outcome } = await promptEvent.userChoice;
+    sharedDeferredPrompt = null;
     if (outcome === 'accepted') {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
+      sharedInstalled = true;
+      notifyListeners();
       return true;
     }
+    notifyListeners();
     return false;
   };
 
   return {
-    isInstallable: !!deferredPrompt,
-    isInstalled,
+    isInstallable: !sharedInstalled && sharedDeferredPrompt !== null,
+    isInstalled: sharedInstalled,
     isIOS,
-    isMobile,
+    isAndroid,
+    isMobile: isIOS || isAndroid,
     install,
+    bannerDismissed: isInstallBannerDismissed(),
+    dismissBanner: dismissInstallBanner,
   };
 }
