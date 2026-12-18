@@ -1,4 +1,5 @@
 import { Heart, Home, Library, ListMusic, Plus, Search, Disc } from 'lucide-react';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { ActiveView, Decade, Playlist } from '../types/music';
 import { PWAInstallButton } from './PWAInstallButton';
 import { TrackArtwork } from './TrackArtwork';
@@ -20,6 +21,7 @@ export function Sidebar({
   onCreatePlaylist,
   onNotify,
 }: SidebarProps) {
+  const { isInstalled } = usePWAInstall();
   const navItemClass = (isActive: boolean) =>
     `w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
       isActive
@@ -164,9 +166,11 @@ export function Sidebar({
         </div>
       </div>
 
-      <div className="p-3 border-t border-white/[0.06]">
-        <PWAInstallButton variant="sidebar" onNotify={onNotify} />
-      </div>
+      {!isInstalled && (
+        <div className="p-3 border-t border-white/[0.06]">
+          <PWAInstallButton variant="sidebar" onNotify={onNotify} />
+        </div>
+      )}
     </aside>
   );
 }

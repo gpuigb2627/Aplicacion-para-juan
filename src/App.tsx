@@ -690,7 +690,8 @@ export default function App() {
 
         <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-gradient-to-b from-[#16181D] via-[#0B0C0E] to-[#0B0C0E]">
           {/* Top Bar Contract: 3-Zone Header */}
-          <header className="h-16 px-3 sm:px-8 border-b border-white/[0.07] flex items-center justify-between gap-3 sm:gap-6 shrink-0 bg-[#0B0C0E]/80 backdrop-blur-md">
+          <header className="pt-[env(safe-area-inset-top)] border-b border-white/[0.07] shrink-0 bg-[#0B0C0E]/80 backdrop-blur-md">
+            <div className="h-16 px-3 sm:px-8 flex items-center justify-between gap-3 sm:gap-6">
             <button
               type="button"
               onClick={() => navigateTo({ type: 'home' })}
@@ -760,6 +761,7 @@ export default function App() {
                   </>
                 )}
               </button>
+            </div>
             </div>
           </header>
 

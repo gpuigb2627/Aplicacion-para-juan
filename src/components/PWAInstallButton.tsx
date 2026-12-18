@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Copy, Download, Share2, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
@@ -11,6 +12,23 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [guideOpen, setGuideOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (isInstalled && guideOpen) {
+      setGuideOpen(false);
+    }
+  }, [isInstalled, guideOpen]);
+
+  useEffect(() => {
+    if (!guideOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setGuideOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [guideOpen]);
 
   if (isInstalled) {
     return null;
@@ -55,31 +73,10 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
     }
   };
 
-  return (
-    <>
-      {variant === 'sidebar' ? (
-        <button
-          type="button"
-          onClick={() => void handleInstallClick()}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#1DB954] hover:bg-[#1ED760] text-black transition-colors whitespace-nowrap"
-        >
-          <Smartphone className="w-4 h-4 shrink-0" />
-          <span>Descargar app móvil</span>
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => void handleInstallClick()}
-          className="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-colors bg-[#1DB954] hover:bg-[#1ED760] text-black"
-        >
-          <Download className="w-3.5 h-3.5 shrink-0" />
-          <span>Instalar app</span>
-        </button>
-      )}
-
-      {guideOpen && (
+  const modal = guideOpen
+    ? createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
           onClick={() => setGuideOpen(false)}
         >
           <div
@@ -87,21 +84,24 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
             aria-modal="true"
             aria-labelledby="pwa-install-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-[#15171C] border border-white/10 p-6 shadow-2xl space-y-5"
+            className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#15171C] border border-white/15 p-5 sm:p-6 shadow-2xl space-y-5"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={`${import.meta.env.BASE_URL}pwa-192x192.png`}
                   alt="Icono de Onda"
                   className="w-12 h-12 rounded-xl border border-white/10 shrink-0"
                 />
-                <div>
-                  <h2 id="pwa-install-title" className="text-lg font-bold font-display text-white">
-                    Descargar Onda en tu móvil
+                <div className="min-w-0">
+                  <h2
+                    id="pwa-install-title"
+                    className="text-lg font-bold font-display text-white leading-tight"
+                  >
+                    Instalar Onda en tu móvil
                   </h2>
-                  <p className="text-xs text-zinc-400">
-                    Úsala como aplicación independiente sin barras del navegador.
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Úsala como app independiente sin barras del navegador.
                   </p>
                 </div>
               </div>
@@ -109,13 +109,13 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
                 type="button"
                 onClick={() => setGuideOpen(false)}
                 aria-label="Cerrar guía de instalación"
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                className="min-h-[44px] min-w-[44px] -mt-1 -mr-1 flex items-center justify-center rounded-xl bg-white/[0.08] hover:bg-white/[0.16] text-white transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-[#1DB954]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-6 h-6" />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs text-zinc-300">
+            <div className="space-y-3 text-xs sm:text-sm text-zinc-300">
               {isIOS ? (
                 <div className="rounded-xl bg-[#0B0C0E] border border-white/[0.08] p-4 space-y-2">
                   <div className="font-semibold text-[#1DB954]">iPhone y iPad (Safari)</div>
@@ -148,15 +148,17 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
               )}
             </div>
 
-            <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3.5 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-xs font-medium text-white">Compartir para que otros la descarguen</div>
+                <div className="text-xs font-medium text-white">
+                  Compartir para que otros la descarguen
+                </div>
                 <div className="text-[11px] text-zinc-400 truncate mt-0.5">{appUrl}</div>
               </div>
               <button
                 type="button"
                 onClick={() => void handleShareOrCopy()}
-                className="px-3.5 py-2 rounded-lg bg-[#1DB954] hover:bg-[#1ED760] text-black text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors whitespace-nowrap"
+                className="min-h-[40px] px-4 py-2 rounded-lg bg-[#1DB954] hover:bg-[#1ED760] text-black text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors whitespace-nowrap"
               >
                 {copied ? (
                   <>
@@ -177,8 +179,33 @@ export function PWAInstallButton({ variant = 'header', onNotify }: PWAInstallBut
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
+      )
+    : null;
+
+  return (
+    <>
+      {variant === 'sidebar' ? (
+        <button
+          type="button"
+          onClick={() => void handleInstallClick()}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#1DB954] hover:bg-[#1ED760] text-black transition-colors whitespace-nowrap"
+        >
+          <Smartphone className="w-4 h-4 shrink-0" />
+          <span>Descargar app móvil</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void handleInstallClick()}
+          className="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-colors bg-[#1DB954] hover:bg-[#1ED760] text-black"
+        >
+          <Download className="w-3.5 h-3.5 shrink-0" />
+          <span>Instalar app</span>
+        </button>
       )}
+      {modal}
     </>
   );
 }
