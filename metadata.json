@@ -1,0 +1,6 @@
+{
+  "name": "Onda — Música 80s, 90s y 2000s",
+  "description": "Plataforma de streaming musical estilo Spotify con éxitos de los 80, 90 y 2000, buscador en tiempo real, favoritos y playlists por género.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

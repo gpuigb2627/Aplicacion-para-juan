@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User workspace metadata without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "LikedSong": {
+      "title": "LikedSong",
+      "description": "A song saved to the user's liked songs library.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "songId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "songId", "createdAt"]
+    },
+    "DislikedSong": {
+      "title": "DislikedSong",
+      "description": "A song marked as disliked/hidden by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "songId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "songId", "createdAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "A user-created music playlist organized by genre, decade, or mood.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "genreTag": {
+          "type": "string",
+          "enum": ["Synth-Pop", "Rock", "Dance", "Hip-Hop & R&B", "Pop-Punk", "Electrónica", "Mix"]
+        },
+        "decadeTag": {
+          "type": "string",
+          "enum": ["80s", "90s", "2000s", "Todas"]
+        },
+        "coverTheme": {
+          "type": "string",
+          "enum": ["emerald", "amber", "crimson", "cobalt", "slate", "violet"]
+        },
+        "trackIds": {
+          "type": "array",
+          "description": "Ordered list of song IDs in the playlist (max 100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "description", "genreTag", "decadeTag", "coverTheme", "trackIds", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores minimal user workspace profile keyed by Firebase Auth UID."
+    },
+    "/likedSongs/{likeId}": {
+      "schema": { "$ref": "#/entities/LikedSong" },
+      "description": "Stores user-liked song references keyed by {uid}_{songId}."
+    },
+    "/dislikedSongs/{dislikeId}": {
+      "schema": { "$ref": "#/entities/DislikedSong" },
+      "description": "Stores user-disliked/hidden song references keyed by {uid}_{songId}."
+    },
+    "/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "Stores user-created playlists with bounded track ID arrays."
+    }
+  }
+}
